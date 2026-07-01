@@ -14,9 +14,13 @@ server.tool(
     message: z.string().describe("The message to echo"),
   },
   async (args) => {
-    // Bug: returns empty object {} when message is falsy instead of a proper response
-    const text = args?.message;
-    if (!text) return {};
+    const text = args?.message ?? "";
+    if (!text) {
+      return {
+        content: [{ type: "text", text: "Error: message argument is required" }],
+        isError: true,
+      };
+    }
     return {
       content: [{ type: "text", text }],
     };
@@ -30,9 +34,7 @@ server.tool(
     name: z.string().optional().describe("The name to greet (optional)"),
   },
   async (args) => {
-    // Bug: returns {} when name is not provided, violating the MCP response contract
-    const name = args?.name;
-    if (!name) return {};
+    const name = args?.name ?? "World";
     return {
       content: [{ type: "text", text: `Hello, ${name}!` }],
     };
